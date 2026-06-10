@@ -2,7 +2,6 @@
 
 **AIOps Observability Agent** — an intelligent sidecar that adds LSTM anomaly detection, AI root cause analysis, predictive SLO breach alerting, and automated runbook generation on top of [Coroot](https://github.com/coroot/coroot).
 
-[![CI](https://github.com/coroot-enhanced/coroot-enhanced/actions/workflows/ci.yml/badge.svg)](https://github.com/coroot-enhanced/coroot-enhanced/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-green.svg)](https://python.org)
 
