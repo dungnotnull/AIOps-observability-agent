@@ -1,1 +1,1 @@
-﻿"""coroot-enhanced tool clients — Coroot REST API and Prometheus query client."""
+"""coroot-enhanced tool clients — Coroot REST API and Prometheus query client."""

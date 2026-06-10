@@ -1,1 +1,1 @@
-﻿"""coroot-enhanced configuration loader."""
+"""coroot-enhanced configuration loader."""

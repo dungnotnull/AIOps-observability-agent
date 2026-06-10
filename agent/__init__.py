@@ -1,1 +1,1 @@
-﻿"""coroot-enhanced AIOps Agent."""
+"""coroot-enhanced AIOps Agent."""
