@@ -1,0 +1,8 @@
+# coroot-enhanced namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: coroot-enhanced
+  labels:
+    app.kubernetes.io/name: coroot-enhanced
+    app.kubernetes.io/part-of: coroot-enhanced

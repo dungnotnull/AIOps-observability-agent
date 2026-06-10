@@ -1,0 +1,15 @@
+# coroot-enhanced configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coroot-enhanced-config
+  namespace: coroot-enhanced
+data:
+  COROOT_BASE_URL: "http://coroot:8080"
+  PROMETHEUS_BASE_URL: "http://prometheus:9090"
+  OLLAMA_BASE_URL: "http://ollama:11434"
+  LOG_LEVEL: "INFO"
+  POLL_INTERVAL_SECONDS: "60"
+  HF_HOME: "/app/models"
+  TRANSFORMERS_CACHE: "/app/models"
+  DB_PATH: "/app/data/memory.db"

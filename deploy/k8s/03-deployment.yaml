@@ -1,0 +1,89 @@
+# coroot-enhanced AI agent deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coroot-ai-agent
+  namespace: coroot-enhanced
+  labels:
+    app.kubernetes.io/name: coroot-ai-agent
+    app.kubernetes.io/component: ai-agent
+    app.kubernetes.io/part-of: coroot-enhanced
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: coroot-ai-agent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: coroot-ai-agent
+        app.kubernetes.io/component: ai-agent
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8765"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: coroot-ai-agent
+          image: coroot-enhanced/agent:1.0.0
+          ports:
+            - containerPort: 8765
+              name: http
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: coroot-enhanced-config
+            - secretRef:
+                name: coroot-enhanced-secrets
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          volumeMounts:
+            - name: models
+              mountPath: /app/models
+            - name: data
+              mountPath: /app/data
+            - name: output
+              mountPath: /app/output
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8765
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8765
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: coroot-ai-models
+        - name: data
+          persistentVolumeClaim:
+            claimName: coroot-ai-data
+        - name: output
+          persistentVolumeClaim:
+            claimName: coroot-ai-output
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app.kubernetes.io/name
+                      operator: In
+                      values:
+                        - coroot-ai-agent
+                topologyKey: kubernetes.io/hostname

@@ -1,0 +1,119 @@
+# coroot-enhanced Agent Configuration
+# Version: 1.0.0
+# Upstream: Coroot v0.19.0
+
+agent:
+  name: "coroot-enhanced"
+  version: "1.0.0"
+  poll_interval_seconds: 60
+  dedup_window_seconds: 300
+  log_level: "INFO"
+  output_dir: "./output"
+
+coroot:
+  base_url: "http://coroot:8080"
+  api_key: ""
+  project: "default"
+  timeout_seconds: 15
+
+prometheus:
+  base_url: "http://prometheus:9090"
+  timeout_seconds: 15
+
+lstm:
+  window_size: 60
+  stride: 10
+  hidden_size: 32
+  num_layers: 2
+  epochs: 30
+  learning_rate: 0.001
+  retrain_interval_hours: 24
+
+slo:
+  forecast_minutes: 60
+  breach_alert_threshold: 0.6
+  min_history_points: 50
+  mape_gate: 0.15
+
+# SLO targets by service and SLI
+# direction: "above" = higher is better (availability), "below" = lower is better (latency)
+slo_targets:
+  "*":
+    availability:
+      target: 0.999
+      direction: "above"
+      window_hours: 720  # 30 days
+    p99_latency_ms:
+      target: 500.0
+      direction: "below"
+      window_hours: 720
+    error_rate:
+      target: 0.01
+      direction: "below"
+      window_hours: 720
+  api-gateway:
+    p99_latency_ms:
+      target: 200.0
+      direction: "below"
+      window_hours: 720
+  checkout:
+    p99_latency_ms:
+      target: 1000.0
+      direction: "below"
+      window_hours: 720
+
+llm:
+  primary_provider: "claude"
+  claude_model: "claude-opus-4-8"
+  openai_model: "gpt-4o"
+  ollama_model: "llama3"
+  ollama_base_url: "http://ollama:11434"
+  max_retries: 3
+  retry_base_delay: 1.0
+  max_tokens_root_cause: 800
+  max_tokens_runbook: 2000
+  max_tokens_summary: 400
+  temperature: 0.3
+
+hf_models:
+  cache_dir: "./models"
+  idle_unload_seconds: 600
+  enabled:
+    text_embedding: true
+    summarization: true
+    sentence_similarity: true
+    code_analysis: true
+    reranking: false  # Enable if reranking performance matters
+
+knowledge:
+  update_schedule: "0 2 * * 0"  # Weekly Sunday 02:00 UTC
+  brain_path: "./SECOND-KNOWLEDGE-BRAIN.md"
+  max_new_entries_per_run: 10
+  sources:
+    arxiv:
+      categories: ["cs.DC", "cs.LG", "cs.NI"]
+      lookback_days: 90
+    semantic_scholar:
+      enabled: true
+      max_results: 5
+    github_releases:
+      enabled: true
+      repos:
+        - "coroot/coroot"
+        - "prometheus/prometheus"
+        - "open-telemetry/opentelemetry-collector"
+    rss_feeds:
+      enabled: true
+      urls:
+        - "https://www.honeycomb.io/blog/feed"
+        - "https://lightstep.com/blog/feed"
+
+memory:
+  db_path: "./data/memory.db"
+  retention_days: 90
+  prune_interval_hours: 24
+
+api_server:
+  host: "0.0.0.0"
+  port: 8765
+  cors_origins: ["*"]

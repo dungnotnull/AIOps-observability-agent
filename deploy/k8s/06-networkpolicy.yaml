@@ -1,0 +1,69 @@
+# Network policy for coroot-enhanced
+# Restricts network access to only necessary connections
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: coroot-ai-agent-netpol
+  namespace: coroot-enhanced
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: coroot-ai-agent
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: coroot-enhanced
+      ports:
+        - port: 8765
+          protocol: TCP
+  egress:
+    # DNS resolution
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    # Coroot API
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: coroot
+      ports:
+        - port: 8080
+          protocol: TCP
+    # Prometheus
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - port: 9090
+          protocol: TCP
+    # Ollama
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ollama
+      ports:
+        - port: 11434
+          protocol: TCP
+    # External LLM APIs (Anthropic, OpenAI)
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - port: 443
+          protocol: TCP
+    # HuggingFace model downloads
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - port: 443
+          protocol: TCP

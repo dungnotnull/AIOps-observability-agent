@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'coroot-ai-agent'
+    static_configs:
+      - targets: ['coroot-ai-agent:8765']
+    metrics_path: /metrics
+
+  - job_name: 'coroot'
+    static_configs:
+      - targets: ['coroot:8080']
+
+  # Add your application services here
+  # - job_name: 'my-service'
+  #   static_configs:
+  #     - targets: ['my-service:8080']

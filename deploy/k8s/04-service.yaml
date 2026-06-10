@@ -1,0 +1,18 @@
+# coroot-enhanced AI agent service
+apiVersion: v1
+kind: Service
+metadata:
+  name: coroot-ai-agent
+  namespace: coroot-enhanced
+  labels:
+    app.kubernetes.io/name: coroot-ai-agent
+    app.kubernetes.io/component: ai-agent
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8765
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: coroot-ai-agent

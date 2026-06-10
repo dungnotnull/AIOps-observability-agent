@@ -1,0 +1,136 @@
+version: "3.9"
+
+services:
+  # —— AI Sidecar Agent ——————————————————————————————————————————
+  coroot-ai-agent:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: coroot-ai-agent
+    restart: unless-stopped
+    ports:
+      - "8765:8765"
+    environment:
+      - ANTHROPIC_API_KEY=
+      - OPENAI_API_KEY=
+      - COROOT_BASE_URL=http://coroot:8080
+      - PROMETHEUS_BASE_URL=http://prometheus:9090
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - LOG_LEVEL=INFO
+      - POLL_INTERVAL_SECONDS=60
+    volumes:
+      - agent-models:/app/models
+      - agent-data:/app/data
+      - agent-output:/app/output
+    depends_on:
+      - coroot
+      - prometheus
+    networks:
+      - monitoring
+    command: ["python", "-m", "agent.main", "serve", "--host", "0.0.0.0", "--port", "8765"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8765/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # —— Coroot (Upstream — pinned v0.19.0) ——————————————————————
+  coroot:
+    image: ghcr.io/coroot/coroot:0.19.0
+    container_name: coroot
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - CLICKHOUSE_ADDRESS=clickhouse:9000
+      - LISTEN=:8080
+    volumes:
+      - coroot-data:/data
+    depends_on:
+      - clickhouse
+    networks:
+      - monitoring
+
+  # —— Prometheus —————————————————————————————————————————————————
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - monitoring
+
+  # —— ClickHouse (Coroot trace backend) ————————————————————————
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.5
+    container_name: clickhouse
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "8123:8123"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    environment:
+      - CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1
+    networks:
+      - monitoring
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+  # —— Ollama (offline LLM) ————————————————————————————————————
+  # GPU-enabled by default; use --profile cpu for CPU-only mode
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - monitoring
+    profiles: ["gpu", "default"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  ollama-cpu:
+    image: ollama/ollama:latest
+    container_name: ollama-cpu
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - monitoring
+    profiles: ["cpu"]
+
+networks:
+  monitoring:
+    driver: bridge
+
+volumes:
+  agent-models:
+  agent-data:
+  agent-output:
+  coroot-data:
+  prometheus-data:
+  clickhouse-data:
+  ollama-data:
